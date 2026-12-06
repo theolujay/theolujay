@@ -5,7 +5,9 @@ import { SiteShell } from '@/components/site-shell';
 import {
   contentKinds,
   formatContentDate,
+  formatWordCount,
   getAllContent,
+  getArticleWordCount,
   getContentItem,
   renderContent,
 } from '@/lib/content';
@@ -80,12 +82,14 @@ export default async function ContentPage({ params }: PageProps) {
   if (!item) notFound();
 
   const content = await renderContent(item);
+  const wordCount = getArticleWordCount(item);
   const articleSchema = {
     '@context': 'https://schema.org',
     '@type': item.kind === 'articles' ? 'TechArticle' : 'BlogPosting',
     headline: item.title,
     description: item.summary,
     datePublished: item.date,
+    wordCount,
     author: {
       '@type': 'Person',
       name: AUTHOR_NAME,
@@ -95,7 +99,7 @@ export default async function ContentPage({ params }: PageProps) {
   };
 
   return (
-    <SiteShell>
+    <SiteShell collection={item.kind} isEntry>
       <main className="article-main" id="content">
         <article>
           <script
@@ -104,10 +108,12 @@ export default async function ContentPage({ params }: PageProps) {
           />
 
           <header className="article-header">
-            <p className="article-path">~{item.url}</p>
-            <h2>{item.title}</h2>
+            <h1>{item.title}</h1>
             <div className="article-meta">
               <time dateTime={item.date}>{formatContentDate(item.date)}</time>
+              {wordCount !== undefined && (
+                <span>{formatWordCount(wordCount)}</span>
+              )}
               {item.tags.length ? <span>{item.tags.join(' · ')}</span> : null}
             </div>
           </header>

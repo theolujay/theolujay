@@ -1,78 +1,83 @@
 /* oxlint-disable next/no-html-link-for-pages -- Use ordinary anchors so tracked redirects are never prefetched. */
+import Image from 'next/image';
 import type { ReactNode } from 'react';
+import type { ContentKind } from '@/lib/content';
 import { TrackedLink } from './tracked-link';
 
 const navigation = [
-  { label: 'work', href: '/#work' },
-  { label: 'notes', href: '/notes' },
-  { label: 'posts', href: '/posts' },
-  { label: 'articles', href: '/articles' },
-  {
-    label: 'resume',
-    href: '/software-engineering-resume.pdf',
-    download: 'Joseph-Ezekiel-Software-Engineer-Resume.pdf',
-  },
-  { label: 'github', href: '/github?from=site-nav', outbound: true },
-  { label: 'linkedin', href: '/linkedin?from=site-nav', outbound: true },
-  { label: 'twitter', href: '/x?from=site-nav', outbound: true },
+  { label: 'Articles', kind: 'articles' },
+  { label: 'Notes', kind: 'notes' },
+  { label: 'Posts', kind: 'posts' },
+] as const;
+
+const footerLinks = [
+  { label: 'GitHub', href: '/github', destination: 'github' },
+  { label: 'LinkedIn', href: '/linkedin', destination: 'linkedin' },
+  { label: 'X', href: '/x', destination: 'twitter' },
+  { label: 'Say hello', href: '/hello', destination: 'contact' },
 ];
 
-export function SiteShell({ children }: { children: ReactNode }) {
+export function SiteShell({
+  children,
+  collection,
+  isEntry = false,
+}: {
+  children: ReactNode;
+  collection?: ContentKind;
+  isEntry?: boolean;
+}) {
   return (
     <>
       <a className="skip-link" href="#content">
-        skip to content
+        Skip to content
       </a>
 
-      <div className="page-shell">
+      <div className={collection ? 'page-shell' : 'page-shell page-shell-home'}>
         <header className="site-header">
-          <div>
-            <h1>
-              <a href="/">Joseph &quot;Olujay&quot; Ezekiel</a>
-              <span className="cursor" aria-hidden="true" />
-            </h1>
+          <a className="site-logo" href="/" aria-label="Olujay home">
+            <Image src="/favicon.svg" alt="" width={40} height={40} />
+          </a>
 
-            <nav aria-label="Primary navigation">
-              {navigation.map((link) => (
-                <TrackedLink
-                  key={link.label}
-                  href={link.href}
-                  download={link.download}
-                  event={
-                    link.outbound
-                      ? 'outbound_link_clicked'
-                      : 'navigation_clicked'
-                  }
-                  properties={
-                    link.outbound
-                      ? {
-                          destination: link.label,
-                          placement: 'primary_navigation',
-                        }
-                      : { destination: link.label }
-                  }
-                >
-                  {link.label}
-                </TrackedLink>
-              ))}
-            </nav>
-          </div>
-          <span className="home-mark" aria-hidden="true">
-            ~
-          </span>
+          <nav aria-label="Primary navigation">
+            {navigation.map((link) => (
+              <TrackedLink
+                key={link.kind}
+                href={`/${link.kind}`}
+                aria-current={
+                  collection === link.kind
+                    ? isEntry
+                      ? 'location'
+                      : 'page'
+                    : undefined
+                }
+                event="navigation_clicked"
+                properties={{ destination: link.kind }}
+              >
+                {link.label}
+              </TrackedLink>
+            ))}
+          </nav>
         </header>
 
         {children}
 
-        <footer>
+        <footer className="site-footer">
           <span>© 2026 Joseph Ezekiel</span>
-          <TrackedLink
-            href="/hello?from=site-footer"
-            event="outbound_link_clicked"
-            properties={{ destination: 'contact', placement: 'footer' }}
-          >
-            say hello →
-          </TrackedLink>
+          <nav aria-label="Elsewhere">
+            {footerLinks.map((link) => (
+              <TrackedLink
+                key={link.destination}
+                href={`${link.href}?from=site-footer`}
+                event="outbound_link_clicked"
+                properties={{
+                  destination: link.destination,
+                  placement: 'footer',
+                }}
+              >
+                {link.label}
+              </TrackedLink>
+            ))}
+          </nav>
         </footer>
       </div>
     </>

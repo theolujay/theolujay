@@ -4,6 +4,9 @@ import { compileMDX } from 'next-mdx-remote/rsc';
 import rehypeHighlight from 'rehype-highlight';
 import rehypeSlug from 'rehype-slug';
 import remarkGfm from 'remark-gfm';
+import remarkMdx from 'remark-mdx';
+import remarkParse from 'remark-parse';
+import { unified } from 'unified';
 import { parse as parseYaml } from 'yaml';
 import { ReleaseTrace } from '@/components/release-trace';
 import { ResumableUploadMentalModel } from '@/components/resumable-upload-mental-model';
@@ -29,6 +32,8 @@ export type ContentItem = {
 const markdownFiles: Record<string, string> = {};
 const assetFiles: Record<string, string> = {};
 const contentRoot = join(process.cwd(), 'content');
+const wordParser = unified().use(remarkParse).use(remarkMdx).use(remarkGfm);
+const wordSegmenter = new Intl.Segmenter('en', { granularity: 'word' });
 
 function scanContent(relative: string) {
   if (!existsSync(join(contentRoot, relative))) return;
@@ -59,7 +64,6 @@ export function getContentAsset(segments: string[]) {
   if (!assetFiles[`/content/${path}`]) return undefined;
   return readFileSync(join(contentRoot, path));
 }
-
 
 function fail(sourcePath: string, message: string): never {
   throw new Error(`Invalid content at ${sourcePath}: ${message}`);
@@ -158,6 +162,43 @@ function createSummary(body: string) {
     .slice(0, 180);
 }
 
+type ProseNode = {
+  type: string;
+  children?: ProseNode[];
+  value?: string;
+};
+
+function countWordsInProse(node: ProseNode): number {
+  if (
+    node.type === 'paragraph' ||
+    node.type === 'heading' ||
+    node.type === 'tableCell'
+  ) {
+    const text = getInlineText(node);
+    let count = 0;
+
+    for (const segment of wordSegmenter.segment(text)) {
+      if (segment.isWordLike) count++;
+    }
+
+    return count;
+  }
+
+  return (
+    node.children?.reduce(
+      (count, child) => count + countWordsInProse(child),
+      0,
+    ) ?? 0
+  );
+}
+
+function getInlineText(node: ProseNode): string {
+  if (node.type === 'text' || node.type === 'inlineCode')
+    return node.value ?? '';
+  if (node.type === 'break') return ' ';
+  return node.children?.map(getInlineText).join('') ?? '';
+}
+
 function parseDate(value: unknown, sourcePath: string) {
   if (typeof value !== 'string') {
     fail(sourcePath, 'date must be a string using YYYY-MM-DD');
@@ -181,7 +222,8 @@ function parseItem(sourcePath: string, source: string): ContentItem {
     /^\/content\/(notes|posts|articles)\/([^/]+)\/index\.mdx?$/,
   );
 
-  if (!pathMatch) fail(sourcePath, 'expected content/<kind>/<slug>/index.md or index.mdx');
+  if (!pathMatch)
+    fail(sourcePath, 'expected content/<kind>/<slug>/index.md or index.mdx');
 
   const [, kind, slug] = pathMatch as [string, ContentKind, string];
   const { data, body } = parseFrontmatter(source, sourcePath);
@@ -229,7 +271,10 @@ function parseItem(sourcePath: string, source: string): ContentItem {
     tags: tags.map((tag) => tag.trim()).filter(Boolean),
     draft: data.draft === true,
     cover,
-    socialImage: typeof data.socialImage === 'string' ? resolveAsset(sourcePath, data.socialImage) : undefined,
+    socialImage:
+      typeof data.socialImage === 'string'
+        ? resolveAsset(sourcePath, data.socialImage)
+        : undefined,
     body,
     sourcePath,
     url: `/${kind}/${slug}`,
@@ -270,6 +315,12 @@ export function getContentItem(kind: string, slug: string) {
   return visibleItems.find((item) => item.kind === kind && item.slug === slug);
 }
 
+export function getArticleWordCount(item: ContentItem) {
+  if (item.kind === 'articles') {
+    return countWordsInProse(wordParser.parse(item.body));
+  }
+}
+
 export async function renderContent(item: ContentItem) {
   const source = validateAndResolveImages(item.body, item.sourcePath);
   const { content } = await compileMDX({
@@ -293,4 +344,8 @@ export function formatContentDate(date: string) {
     year: 'numeric',
     timeZone: 'UTC',
   }).format(new Date(`${date}T00:00:00Z`));
+}
+
+export function formatWordCount(count: number) {
+  return `${count.toLocaleString('en-NG')} ${count === 1 ? 'word' : 'words'}`;
 }

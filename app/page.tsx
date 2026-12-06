@@ -1,13 +1,17 @@
 import { SiteShell } from '@/components/site-shell';
 import { TrackedLink } from '@/components/tracked-link';
-import { formatContentDate, getAllContent } from '@/lib/content';
+import {
+  formatContentDate,
+  getAllContent,
+  type ContentKind,
+} from '@/lib/content';
 
 const personSchema = {
   '@context': 'https://schema.org',
   '@type': 'Person',
   name: 'Joseph Ezekiel',
   alternateName: 'Olujay',
-  jobTitle: 'Backend & Platform Engineer',
+  jobTitle: 'Software Engineer',
   homeLocation: {
     '@type': 'Place',
     name: 'Lagos, Nigeria',
@@ -86,6 +90,12 @@ const featuredProjects = [
 
 const resumeDownloadName = 'Joseph-Ezekiel-Software-Engineer-Resume.pdf';
 
+const writingLabels: Record<ContentKind, string> = {
+  articles: 'Article',
+  notes: 'Note',
+  posts: 'Post',
+};
+
 export default function Home() {
   const recentContent = getAllContent().slice(0, 4);
 
@@ -97,106 +107,101 @@ export default function Home() {
       />
 
       <main id="content">
-        <section className="intro" id="top" aria-label="Introduction">
-          <p className="intro-role">Backend &amp; Platform Engineer</p>
-          <p>
-            Software engineer focused on distributed systems,
-            networking, infrastructure, and reliability. I&apos;m currently
-            building Retreev, and this is where I share what I learn along the
-            way.
-          </p>
-          <div className="intro-actions">
-            <TrackedLink
-              href="/software-engineering-resume.pdf"
-              download={resumeDownloadName}
-              className="action-link action-link-primary"
-              event="navigation_clicked"
-              properties={{ destination: 'resume', placement: 'home_intro' }}
-            >
-              download resume ↓
-            </TrackedLink>
-            <TrackedLink
-              href="/hello?from=home-intro"
-              className="action-link"
-              event="outbound_link_clicked"
-              properties={{ destination: 'contact', placement: 'home_intro' }}
-            >
-              say hello →
-            </TrackedLink>
-          </div>
-        </section>
+        <section className="intro" id="top" aria-labelledby="intro-title">
+          <p className="intro-role">There you are! I am...</p>
+          <h1 id="intro-title">Joseph “Olujay” Ezekiel</h1>
 
-        <section
-          className="content-section"
-          id="now"
-          aria-labelledby="now-title"
-        >
-          <div className="section-heading">
-            <h2 id="now-title"># now</h2>
-            <span>~/now</span>
-          </div>
-
-          <ul className="entry-list">
-            <li>
-              <span className="entry-key">building →</span>
-              <div>
+          <div className="intro-details">
+            <div>
+              <p className="intro-bio">
+                Welcome to my slice of the internet. I am building systems for products people need.
+                Here you&apos;ll find my writing or updates on my work.
+              </p>
+              <div className="intro-actions">
                 <TrackedLink
-                  href="/retreev?from=homepage"
-                  event="outbound_link_clicked"
-                  properties={{ destination: 'retreev', placement: 'home_now' }}
+                  href="/software-engineering-resume.pdf"
+                  download={resumeDownloadName}
+                  className="action-link action-link-primary"
+                  event="navigation_clicked"
+                  properties={{
+                    destination: 'resume',
+                    placement: 'home_intro',
+                  }}
                 >
-                  retreev.app
+                  Download résumé <span aria-hidden="true">↓</span>
                 </TrackedLink>
-                <p>
-                  Google Drive in. Memorable galleries out. Find yourself with a
-                  selfie.
-                </p>
+                <TrackedLink
+                  href="/hello?from=home-intro"
+                  className="action-link"
+                  event="outbound_link_clicked"
+                  properties={{
+                    destination: 'contact',
+                    placement: 'home_intro',
+                  }}
+                >
+                  Say hello <span aria-hidden="true">→</span>
+                </TrackedLink>
               </div>
-            </li>
-            <li>
-              <span className="entry-key">based →</span>
-              <span>Lagos, Nigeria</span>
-            </li>
-          </ul>
+            </div>
+
+            <TrackedLink
+              className="current-project"
+              id="now"
+              href="/retreev?from=homepage"
+              event="outbound_link_clicked"
+              properties={{ destination: 'retreev', placement: 'home_now' }}
+            >
+              <span className="current-project-label">Currently building</span>
+              <strong>
+                Retreev <span aria-hidden="true">↗</span>
+              </strong>
+              <span className="current-project-summary">
+                Event photo galleries where guests can find themselves with a
+                selfie.
+              </span>
+            </TrackedLink>
+          </div>
         </section>
 
         <section
           className="content-section"
-          id="experience"
-          aria-labelledby="experience-title"
+          id="writing"
+          aria-labelledby="writing-title"
         >
-          <div className="section-heading">
-            <h2 id="experience-title"># experience</h2>
-            <span>~/experience</span>
-          </div>
+          <h2 id="writing-title">Recent writing</h2>
 
-          <ul className="entry-list">
-            <li>
-              <span className="entry-key">Jun 2026 – now →</span>
-              <div>
-                <strong>Backend &amp; Platform Engineer, Retreev</strong>
-                <p>
-                  Building backend and image-indexing systems for an event
-                  photo platform; owning architecture, deployment, and
-                  production operations.
-                </p>
-              </div>
-            </li>
-            <li>
-              <span className="entry-key">Oct 2024 – May 2026 →</span>
-              <div>
-                <strong>Software Engineer, Verboheit Consulting</strong>
-                <p>
-                  Built backend services for a national mathematics competition,
-                  including exams, scoring, staff workflows, and notifications.
-                </p>
-              </div>
-            </li>
-            <li>
-              <span className="entry-key">before →</span>
-              <span>industrial automation engineering</span>
-            </li>
-          </ul>
+          {recentContent.length ? (
+            <ul className="recent-list">
+              {recentContent.map((item) => (
+                <li key={item.url}>
+                  <TrackedLink
+                    href={item.url}
+                    event="content_selected"
+                    properties={{
+                      content_kind: item.kind,
+                      content_slug: item.slug,
+                      source: 'home_recent_content',
+                    }}
+                  >
+                    <span className="recent-kind">
+                      {writingLabels[item.kind]}
+                    </span>
+                    <span className="recent-title">{item.title}</span>
+                    <time dateTime={item.date}>
+                      {formatContentDate(item.date)}
+                    </time>
+                    <span className="recent-arrow" aria-hidden="true">
+                      →
+                    </span>
+                  </TrackedLink>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="empty-state">
+              The first entry is still taking shape.
+            </p>
+          )}
         </section>
 
         <section
@@ -204,10 +209,7 @@ export default function Home() {
           id="work"
           aria-labelledby="work-title"
         >
-          <div className="section-heading">
-            <h2 id="work-title"># selected projects</h2>
-            <span>~/work</span>
-          </div>
+          <h2 id="work-title">Selected projects</h2>
 
           <ul className="project-grid">
             {featuredProjects.map((project) => (
@@ -261,23 +263,56 @@ export default function Home() {
 
         <section
           className="content-section"
-          id="fascinations"
-          aria-labelledby="fascinations-title"
+          id="experience"
+          aria-labelledby="experience-title"
         >
-          <div className="section-heading">
-            <h2 id="fascinations-title"># fascinations</h2>
-            <span>~/fascinations</span>
-          </div>
+          <h2 id="experience-title">Experience</h2>
 
           <ul className="entry-list">
             <li>
-              <span className="entry-key">wonders →</span>
-              <span>outer space, time travel, photography</span>
+              <span className="entry-key">Jun 2026 – present</span>
+              <div>
+                <strong>Backend &amp; Platform Engineer, Retreev</strong>
+                <p>
+                  Building backend and image-indexing systems for an event photo
+                  platform and owning architecture, deployment, and production
+                  operations.
+                </p>
+              </div>
             </li>
             <li>
-              <span className="entry-key">software →</span>
+              <span className="entry-key">Oct 2024 – May 2026</span>
+              <div>
+                <strong>Software Engineer, Verboheit Consulting</strong>
+                <p>
+                  Built backend services for a national mathematics competition,
+                  including exams, scoring, staff workflows, and notifications.
+                </p>
+              </div>
+            </li>
+            <li>
+              <span className="entry-key">Before that</span>
+              <div>Industrial automation engineering</div>
+            </li>
+          </ul>
+        </section>
+
+        <section
+          className="content-section"
+          id="fascinations"
+          aria-labelledby="fascinations-title"
+        >
+          <h2 id="fascinations-title">Fascinations</h2>
+
+          <ul className="entry-list">
+            <li>
+              <span className="entry-key">Wonders</span>
+              <span>Outer space, time travel, photography</span>
+            </li>
+            <li>
+              <span className="entry-key">Software</span>
               <span>
-                distributed systems, networking, Go, cloud-native computing
+                Distributed systems, networking, Go, cloud-native computing
               </span>
             </li>
           </ul>
@@ -288,67 +323,26 @@ export default function Home() {
           id="away"
           aria-labelledby="away-title"
         >
-          <div className="section-heading">
-            <h2 id="away-title"># away from the keyboard</h2>
-            <span>~/off-screen</span>
-          </div>
+          <h2 id="away-title">Away from the keyboard</h2>
 
-          <ul className="entry-list compact-list">
+          <ul className="entry-list">
             <li>
-              <span className="entry-key">chess →</span>
+              <span className="entry-key">Chess</span>
               <span>Lichess, Chess.com</span>
             </li>
             <li>
-              <span className="entry-key">music →</span>
+              <span className="entry-key">Music</span>
               <span>NF, Mateus Asato, Martin Miller, Khalid, Polyphia</span>
             </li>
             <li>
-              <span className="entry-key">reading →</span>
+              <span className="entry-key">Reading</span>
               <span>Robert Greene, Cal Newport, Mark Manson.</span>
             </li>
             <li>
-              <span className="entry-key">watching →</span>
+              <span className="entry-key">Watching</span>
               <span>Silo (TV Series)</span>
             </li>
           </ul>
-        </section>
-
-        <section
-          className="content-section"
-          id="writing"
-          aria-labelledby="writing-title"
-        >
-          <div className="section-heading">
-            <h2 id="writing-title"># recently</h2>
-            <span>~/writing</span>
-          </div>
-
-          {recentContent.length ? (
-            <ul className="note-list">
-              {recentContent.map((item) => (
-                <li key={`${item.kind}-${item.slug}`}>
-                  <TrackedLink
-                    href={item.url}
-                    event="content_selected"
-                    properties={{
-                      content_kind: item.kind,
-                      content_slug: item.slug,
-                      source: 'home_recent_content',
-                    }}
-                  >
-                    {item.title}
-                  </TrackedLink>
-                  <time dateTime={item.date}>
-                    {formatContentDate(item.date)}
-                  </time>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="empty-state">
-              The first entry is still taking shape.
-            </p>
-          )}
         </section>
       </main>
     </SiteShell>
