@@ -114,7 +114,9 @@ export default async function ContentPage({ params }: PageProps) {
               {wordCount !== undefined && (
                 <span>{formatWordCount(wordCount)}</span>
               )}
-              {item.tags.length ? <span>{item.tags.join(' · ')}</span> : null}
+              {item.tags.length > 0 && (
+                <span className="article-tags">{item.tags.join(' · ')}</span>
+              )}
             </div>
           </header>
 

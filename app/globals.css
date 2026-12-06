@@ -492,10 +492,15 @@ a:focus-visible {
 }
 
 .article-meta {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: 0.35rem 1rem;
   margin-top: 0.8rem;
+}
+
+.article-tags {
+  grid-column: 1 / -1;
+  overflow-wrap: anywhere;
 }
 
 .article-cover,
