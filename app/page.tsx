@@ -156,8 +156,7 @@ export default function Home() {
                 Retreev <span aria-hidden="true">↗</span>
               </strong>
               <span className="current-project-summary">
-                Event photo galleries where guests can find themselves with a
-                selfie.
+                Make a gallery worth sharing
               </span>
             </TrackedLink>
           </div>
@@ -272,21 +271,25 @@ export default function Home() {
             <li>
               <span className="entry-key">Jun 2026 – present</span>
               <div>
-                <strong>Backend &amp; Platform Engineer, Retreev</strong>
+                <strong>Creator, Retreev</strong>
                 <p>
-                  Building backend and image-indexing systems for an event photo
-                  platform and owning architecture, deployment, and production
-                  operations.
+                  A free web app people use to better experience photos from in-person
+                  events. It makes galleries out of photos stored in Google Drive so
+                  visitors can explore them and find themselves using a selfie. Born of
+                  my frustration with browsing hundreds of photos only to find mine,
+                  thousands of people now enjoy the same convenience with Retreev.
                 </p>
               </div>
             </li>
             <li>
               <span className="entry-key">Oct 2024 – May 2026</span>
               <div>
-                <strong>Software Engineer, Verboheit Consulting</strong>
+                <strong>Software Engineer, Verboheit</strong>
                 <p>
-                  Built backend services for a national mathematics competition,
-                  including exams, scoring, staff workflows, and notifications.
+                  Poneered the online platform for an mathematics competition for
+                  teenagers. This move expanded access to more states for students
+                  in Nigeria, drove adoption by over 400% in the first year, and
+                  earned me an "Outstanding" award.
                 </p>
               </div>
             </li>
