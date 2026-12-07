@@ -1,6 +1,6 @@
 ---
 title: "Practical Habits for Productive Python Development"
-date: 2025-12-23
+date: 2025-11-23
 tags: [python, uv, bash]
 summary: "Three habits that save me time on Python projects: managing dependencies with uv, keeping Bash aliases handy, and scripting the jobs I don’t want to do by hand."
 draft: false
